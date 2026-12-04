@@ -1,4 +1,4 @@
-export VERSION := 0.48.0.0
+export VERSION := 0.49.0.0
 export GITHUB_REPO := lostb1t/jellyfin-plugin-collection-import
 export FILE := collection-import-${VERSION}.zip
 
@@ -6,7 +6,7 @@ build:
 	dotnet build
 
 zip:
-	zip "${FILE}" Jellyfin.Plugin.CollectionImport/bin/Debug/net9.0/Jellyfin.Plugin.CollectionImport.dll 
+	zip "${FILE}" Jellyfin.Plugin.CollectionImport/bin/Debug/net10.0/Jellyfin.Plugin.CollectionImport.dll 
 
 csum:
 	md5sum "${FILE} ""

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
@@ -100,7 +101,18 @@ public class CollectionImportManager
         foreach (string url in set.Urls)
         {
             var requestUrl = BuildMdbUrl(url);
-            var items = await _mdbClientManager.Request(requestUrl);
+            List<MdbItem> items;
+            try
+            {
+                items = await _mdbClientManager.Request(requestUrl);
+            }
+            catch (HttpRequestException ex)
+            {
+                // One deleted or private list must not abort the whole import set (or the whole task).
+                _logger.LogWarning(ex, "Skipping list {Url} for {Name}: {Message}", url, set.Name, ex.Message);
+                continue;
+            }
+
             var providerIds = new List<string>();
 
             foreach (MdbItem i in items)
@@ -253,7 +265,7 @@ public class CollectionImportManager
             var children = playlist.GetChildren(_adminUser, true, new InternalItemsQuery());
             await _playlistManager.RemoveItemFromPlaylistAsync(playlist.Id.ToString(), children.Select(i => i.Id.ToString())).ConfigureAwait(true);
 
-            await _playlistManager.AddItemToPlaylistAsync(playlist.Id, ids.ToList(), _adminUser.Id).ConfigureAwait(true);
+            await _playlistManager.AddItemToPlaylistAsync(playlist.Id, ids.ToList(), null, _adminUser.Id).ConfigureAwait(true);
         }
     }
 
